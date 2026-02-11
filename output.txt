@@ -1,0 +1,84 @@
+=========================================
+🟢 TASK 1: LOGIN 🔑         ------------------------
+=========================================
+
+📌 Request:
+POST http://localhost:3000/auth/login
+
+📝 Body:
+{
+  "email": "rahulpatra5050@gmail.com",
+  "password": "Rahul123"
+}
+
+✅ Response:
+{
+  "message": "OTP sent",
+  "loginSessionId": "d93ij8"
+}
+
+🖥️ Server Console OTP Log:
+[OTP] Session d93ij8 generated: 197986
+
+
+=========================================
+🟡 TASK 2: VERIFY OTP ✅        ------------------------
+=========================================
+
+📌 Request:
+POST http://localhost:3000/auth/verify-otp
+
+📝 Body:
+{
+  "loginSessionId": "d93ij8",
+  "otp": "197986"
+}
+
+✅ Response:
+{
+  "message": "OTP verified",
+  "sessionId": "d93ij8"
+}
+
+🍪 Cookie Set:
+session_token=d93ij8
+
+
+=========================================
+🔵 TASK 3: GET TOKEN 🎟️              ------------------------
+=========================================
+
+📌 Request:
+POST http://localhost:3000/auth/token
+
+🍪 Using session cookie:
+session_token=d93ij8
+
+✅ Response:
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InJhaHVscGF0cmE1MDUwQGdtYWlsLmNvbSIsInNlc3Npb25JZCI6ImQ5M2lqOCIsImlhdCI6MTc3MDg0MDYyMSwiZXhwIjoxNzcwODQxNTIxfQ.IUDO0MHoT7a7cqx8mV4n4VXBmQ__bqi9uoy8uxwC0sk",
+  "expires_in": 900
+}
+
+
+=========================================
+🟣 TASK 4: ACCESS PROTECTED ROUTE 🛡️  ------------------------
+=========================================
+
+📌 Request:
+GET http://localhost:3000/protected
+
+🧾 Header:
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InJhaHVscGF0cmE1MDUwQGdtYWlsLmNvbSIsInNlc3Npb25JZCI6ImQ5M2lqOCIsImlhdCI6MTc3MDg0MDYyMSwiZXhwIjoxNzcwODQxNTIxfQ.IUDO0MHoT7a7cqx8mV4n4VXBmQ__bqi9uoy8uxwC0sk
+
+🎉 Response:
+{
+  "message": "Access granted",
+  "user": {
+    "email": "rahulpatra5050@gmail.com",
+    "sessionId": "d93ij8",
+    "iat": 1770840621,
+    "exp": 1770841521
+  },
+  "success_flag": "FLAG-cmFodWxwYXRyYTUwNTBAZ21haWwuY29tX0NPTVBMRVRFRF9BU1NJR05NRU5U"
+}

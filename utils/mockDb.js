@@ -3,7 +3,7 @@ const getSecretFromDB = async () => {
 
   if (!process.env.APPLICATION_SECRET) {
     throw new Error(
-      "Mock DB error: missing APPLICATION_SECRET env var for token generation."
+      "Mock DB error: missing APPLICATION_SECRET env var for token generation.",
     );
   }
 

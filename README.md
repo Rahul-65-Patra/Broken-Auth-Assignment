@@ -1,111 +1,177 @@
-# The Silent Server (Backend Debugging Assignment)
+# 🔐 Broken Auth Assignment – Fixed Authentication Flow ✅
 
-This API is intentionally broken. Your task is to debug it and complete the authentication flow.
-
-## Setup
-
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-2. Start the server:
-   ```bash
-   npm start
-   ```
-   Server runs at: `http://localhost:3000`
-
-## Assignment Objective
-
-The goal is to fix the broken authentication endpoints so that a user can:
-1.  **Login** to get a session ID and OTP.
-2.  **Verify the OTP** to get a valid session cookie.
-3.  **Exchange the Session** for a JWT Access Token.
-4.  **Access Protected Routes** using the token.
-
-You will need to use your browser's developer tools, network inspection, and server logs to debug.
+This project is a backend debugging assignment where the authentication flow was intentionally broken 🧩.  
+The goal was to debug and fix the auth endpoints so a user can complete the full login + OTP + token flow successfully.
 
 ---
 
-## Tasks & Verification
+## 🎉 Success Screenshot
 
-### Task 1: Fix Login
-**Endpoint:** `POST /auth/login`
-The server should generate a session and log an OTP to the console.
+📌 After completing the full flow, the protected route returns **Access granted** and a unique **success_flag**.
 
-**Test Command:**
+<p align="center">
+  <img src="./assets/login.png" width="750" />
+  <img src="./assets/verify_OTP.png" width="750" />
+  <img src="./assets/token.png" width="750" />
+  <img src="./assets/protected.png" width="750" />
+</p>
+
+---
+
+## 🎯 Objective
+
+After fixing the bugs, the user should be able to:
+
+1. 🔑 **Login** to receive a `loginSessionId` and OTP (OTP is logged in server console)
+2. ✅ **Verify OTP** to receive a valid session cookie (`session_token`)
+3. 🎟️ **Exchange Session** cookie for a JWT access token
+4. 🛡️ **Access Protected Route** using the JWT token and receive a unique `success_flag`
+
+---
+
+## 🛠️ Tech Stack
+
+- 🟢 Node.js
+- ⚡ Express.js
+- 🍪 Cookies (`cookie-parser`)
+- 🔐 JWT (`jsonwebtoken`)
+
+---
+
+## ⚙️ Setup
+
+### 1️⃣ Install dependencies
+```bash
+npm install
+```
+---
+
+### 2️⃣ Create .env
+Create a file named .env in the project root 📁
+```bash
+APPLICATION_SECRET=
+JWT_SECRET=J
+NODE_ENV=development
+PORT=3000
+```
+---
+
+### 3️⃣ Start the server 🚀
+```bash
+npm start
+```
+Server runs on: http://localhost:3000
+
+---
+
+### 🧩 Bugs Fixed (Summary)
+
+✅ POST /auth/login 🔑
+
+- Fixed OTP logging so OTP is printed in the server console 🖥️
+
+- Returns loginSessionId correctly
+
+---
+
+✅ POST /auth/verify-otp ✅
+
+- OTP verification fixed 🧾
+
+- Cookie was not properly handled 🍪 → fixed cookie setup + enabled cookie-parser
+
+---
+
+✅ POST /auth/token 🎟️
+
+- Bug: endpoint was reading session from Authorization header ❌
+
+- Fix: reads session from cookie (session_token) ✅
+
+- Returns valid JWT access token 🔐
+
+---
+
+✅ GET /protected 🛡️
+
+- Middleware was not calling next() ❌
+
+- Fix: added next() so route completes properly ✅
+
+- JWT verification works 🔐
+
+- Returns user info + unique success_flag 🏁
+
+---
+
+🧾 Extra Fix
+
+- Logger middleware was missing next() ❌
+
+- Fixed so requests don’t hang 🛠️
+
+--- 
+
+### 🧪 API Testing (cURL Commands)
+
 ```bash
 curl -X POST http://localhost:3000/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"<YOUR_EMAIL@example.com>","password":"password123"}'
+  -d '{"email":"YOUR_EMAIL@gmail.com","password":"password123"}'
 ```
-**Expected Outcome:**
-- Server logs the OTP (e.g., `[OTP] Session abc12345 generated`).
-- Response contains `loginSessionId`.
+✅ Expected:
 
-### Task 2: Fix OTP Verification
-**Endpoint:** `POST /auth/verify-otp`
-The server fails to verify the OTP correctly. You need to find out why.
-*Hint: Check data types and how cookies are set.*
+- Response contains loginSessionId
 
-**Test Command:**
-(Replace `<loginSessionId>` and `<otp>` with values from Task 1)
-```bash
-curl -c cookies.txt -X POST http://localhost:3000/auth/verify-otp \
-  -H "Content-Type: application/json" \
-  -d '{"loginSessionId":"<loginSessionId>","otp":"<otp_from_logs>"}'
-```
-**Expected Outcome:**
-- `cookies.txt` is created containing a session cookie.
-- Response says "OTP verified".
-
-### Task 3: Fix Token Generation
-**Endpoint:** `POST /auth/token`
-This endpoint is supposed to issue a JWT, but it has a bug in how it reads the session.
-
-**Test Command:**
-```bash
-# Uses the cookie captured in Task 2
-curl -b cookies.txt -X POST http://localhost:3000/auth/token
-```
-**Expected Outcome:**
-- Response contains `{ "access_token": "..." }`.
-
-### Task 4: Fix Protected Route Access
-**Endpoint:** `GET /protected`
-Ensure the middleware correctly validates the token.
-
-**Test Command:**
-```bash
-# Replace <jwt> with the token from Task 3
-curl -H "Authorization: Bearer <jwt>" http://localhost:3000/protected
-```
-**Expected Outcome:**
-- Response: `{ "message": "Access granted", "user": ... }`
+- Server console logs OTP like: [OTP] Session abc123 generated: 654321
 
 ---
 
+2️⃣ Verify OTP ✅ (stores cookie 🍪)
+```bash
+curl -c cookies.txt -X POST http://localhost:3000/auth/verify-otp \
+  -H "Content-Type: application/json" \
+  -d '{"loginSessionId":"abc123","otp":"654321"}'
+```
+✅ Expected:
 
-## Expected Output
+- Response: "OTP verified"
 
-After fixing the bugs, you should be able to run the following sequence successfully:
+- cookies.txt created with session_token
 
-1.  **Login**: Receive a `loginSessionId` and see an OTP in the server logs.
-2.  **Verify OTP**: Receive a session cookie (`session_token`).
-3.  **Get Token**: Exchange the session cookie for a JWT (`access_token`).
-4.  **Access Protected Route**: Use the JWT to get a 200 OK response with user details and a **unique Success Flag**.
+---
 
-**Important**: You must use **your own email address** when testing the login flow. The success flag is generated based on the email you use.
+3️⃣ Get JWT Token 🎟️
+
+```bash
+curl -b cookies.txt -X POST http://localhost:3000/auth/token
+```
+✅ Expected:
+```bash
+{
+  "access_token": "...",
+  "expires_in": 900
+}
+```
+
+---
+
+4️⃣ Access Protected Route 🛡️
+```bash
+curl -H "Authorization: Bearer <jwt>" http://localhost:3000/protected
+```
+✅ Expected:
+
+- "message": "Access granted"
+
+- "success_flag": "FLAG-..."
+
+---
+
+## 👤 Author
+**Rahul Patra** 
+
+🔗 GitHub: https://github.com/Rahul-65-Patra
 
 
 
-
-## Submission
-
-To submit your assignment:
-
-1.  Push your code to a **Public GitHub Repository**.
-2.  Add a file named `output.txt` in your repository.
-    *   This file must contain the terminal output of all 4 test commands (Login, Verify OTP, Get Token, Access Protected Route).
-    *   Ensure the final command's output showing the `success_flag` is clearly visible in this file.
-3.  Share the link to your repository.
